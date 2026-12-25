@@ -315,6 +315,7 @@ namespace MainModels.DTOModels
         public int? InvoiceSourceId { get; set; }
         public Guid InvoiceMasterId { get; set; }
         public string InvoiceNo { get; set; }
+        public decimal CashReceived { get; set; }
         public DateTime InvoiceDate { get; set; }
         public Guid? ParentInvoiceId { get; set; }
 

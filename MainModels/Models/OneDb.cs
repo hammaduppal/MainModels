@@ -19,6 +19,8 @@ public partial class OneDb : DbContext
 
     public virtual DbSet<AccountReceivable> AccountReceivables { get; set; }
 
+    public virtual DbSet<AccountReceivablePayment> AccountReceivablePayments { get; set; }
+
     public virtual DbSet<AccountingPreference> AccountingPreferences { get; set; }
 
     public virtual DbSet<Amenity> Amenities { get; set; }
@@ -358,6 +360,60 @@ public partial class OneDb : DbContext
                 .HasConstraintName("FK__AccountRe__Journ__4183B671");
         });
 
+        modelBuilder.Entity<AccountReceivablePayment>(entity =>
+        {
+            entity.HasKey(e => e.PaymentId);
+
+            entity.ToTable("AccountReceivablePayments", "Accounting");
+
+            entity.HasIndex(e => new { e.ArId, e.IsVoided }, "IX_ARPayments_ArId");
+
+            entity.HasIndex(e => new { e.BranchId, e.PaymentDate }, "IX_ARPayments_Branch_Date")
+                .IsDescending(false, true)
+                .HasFilter("([BranchId] IS NOT NULL)");
+
+            entity.HasIndex(e => new { e.CustomerId, e.PaymentDate, e.CreatedAt }, "IX_ARPayments_Customer_Date").IsDescending(false, true, true);
+
+            entity.HasIndex(e => e.JournalEntryId, "IX_ARPayments_JournalEntryId").HasFilter("([JournalEntryId] IS NOT NULL)");
+
+            entity.Property(e => e.PaymentId)
+                .HasDefaultValueSql("(newsequentialid())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ARPayments_PaymentId");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ClearedDate).HasPrecision(0);
+            entity.Property(e => e.CreatedAt)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ARPayments_CreatedAt");
+            entity.Property(e => e.IsVoided).HasAnnotation("Relational:DefaultConstraintName", "DF_ARPayments_IsVoided");
+            entity.Property(e => e.Note).HasMaxLength(500);
+            entity.Property(e => e.PaymentDate)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ARPayments_PaymentDate");
+            entity.Property(e => e.PaymentMethod)
+                .IsRequired()
+                .HasMaxLength(50)
+                .HasDefaultValue("Cash")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ARPayments_PaymentMethod");
+            entity.Property(e => e.ReferenceNo).HasMaxLength(100);
+            entity.Property(e => e.RowVersion)
+                .IsRequired()
+                .IsRowVersion()
+                .IsConcurrencyToken();
+            entity.Property(e => e.Status)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("Posted")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ARPayments_Status");
+            entity.Property(e => e.VoidReason).HasMaxLength(250);
+            entity.Property(e => e.VoidedAt).HasPrecision(0);
+
+            entity.HasOne(d => d.ReversalPayment).WithMany(p => p.InverseReversalPayment)
+                .HasForeignKey(d => d.ReversalPaymentId)
+                .HasConstraintName("FK_ARPayments_Reversal");
+        });
+
         modelBuilder.Entity<AccountingPreference>(entity =>
         {
             entity.HasKey(e => e.AccountingPreferenceId).HasName("PK_AccountingPreferences_Id");
@@ -458,7 +514,7 @@ public partial class OneDb : DbContext
         {
             entity.ToTable("BranchLicenses", "Business");
 
-            entity.HasIndex(e => e.BranchId, "UQ_BranchLicenses_BranchId").IsUnique();
+            entity.HasIndex(e => new { e.BranchId, e.IsActive, e.ExpiryDate }, "IX_BranchLicenses_BranchId").IsDescending(false, false, true);
 
             entity.Property(e => e.AllowedTills)
                 .HasDefaultValue(1)
@@ -477,8 +533,8 @@ public partial class OneDb : DbContext
                 .IsRequired()
                 .HasMaxLength(500);
 
-            entity.HasOne(d => d.Branch).WithOne(p => p.BranchLicense)
-                .HasForeignKey<BranchLicense>(d => d.BranchId)
+            entity.HasOne(d => d.Branch).WithMany(p => p.BranchLicenses)
+                .HasForeignKey(d => d.BranchId)
                 .HasConstraintName("FK_BranchLicenses_Branches");
         });
 

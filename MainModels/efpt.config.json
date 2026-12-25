@@ -27,6 +27,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Accounting].[AccountReceivablePayments]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Accounting].[AccountReceivables]",
          "ObjectType": 0
       },

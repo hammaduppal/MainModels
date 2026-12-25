@@ -1,4 +1,6 @@
 ﻿
+using MainModels.Models;
+
 namespace MainModels.DTOModels
 {
     public partial class AccountBalanceVM
@@ -75,7 +77,7 @@ namespace MainModels.DTOModels
         public DateTime? DueDate { get; set; }
 
         public string Status { get; set; }
-
+        public string? Remarks { get; set; }
         public Guid BranchId { get; set; }
 
         public int? CreatedBy { get; set; }
@@ -286,6 +288,86 @@ namespace MainModels.DTOModels
         public string ReferenceNumber { get; set; }
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
+        public decimal RunningBalance { get; set; }
+    }
+    public partial class AccountReceivablePaymentVM
+    {
+        public Guid PaymentId { get; set; }
+
+        public Guid ArId { get; set; }
+
+        public Guid CustomerId { get; set; }
+
+        public Guid? InvoiceId { get; set; }
+
+        public Guid? BranchId { get; set; }
+
+        public Guid? JournalEntryId { get; set; }
+
+        public decimal Amount { get; set; }
+
+        public string PaymentMethod { get; set; }
+
+        public DateTime PaymentDate { get; set; }
+
+        public string ReferenceNo { get; set; }
+
+        public string Note { get; set; }
+
+        public string Status { get; set; }
+
+        public DateTime? ClearedDate { get; set; }
+
+        public bool IsVoided { get; set; }
+
+        public DateTime? VoidedAt { get; set; }
+
+        public Guid? VoidedBy { get; set; }
+
+        public string VoidReason { get; set; }
+
+        public Guid? ReversalPaymentId { get; set; }
+
+        public int CreatedBy { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public byte[] RowVersion { get; set; }
+
+        public virtual AccountReceivable Ar { get; set; }
+
+        public virtual ICollection<AccountReceivablePaymentVM> InverseReversalPayment { get; set; } = new List<AccountReceivablePaymentVM>();
+
+        public virtual InvoiceMasterVM Invoice { get; set; }
+
+        public virtual JournalEntryVM JournalEntry { get; set; }
+
+        public virtual AccountReceivablePaymentVM ReversalPayment { get; set; }
+    }
+
+    public class ReceivePaymentRequest
+    {
+        public Guid ArId { get; set; }
+        public Guid CustomerId { get; set; }
+        public decimal Amount { get; set; }
+        public string? PaymentMethod { get; set; }
+        public DateTime? PaymentDate { get; set; }
+        public string? ReferenceNo { get; set; }
+        public string? Note { get; set; }
+    }
+    public class StatementEntryDto
+    {
+        public DateTime EntryDate { get; set; }
+        public DateTime SortCreatedAt { get; set; }
+        public string EntryType { get; set; }
+        public string ReferenceNo { get; set; }
+        public string PaymentMethod { get; set; }
+        public string Description { get; set; }
+        public decimal Debit { get; set; }
+        public decimal Credit { get; set; }
+        public Guid? JournalEntryId { get; set; }
+        public Guid? PaymentId { get; set; }
+        public bool IsVoided { get; set; }
         public decimal RunningBalance { get; set; }
     }
 

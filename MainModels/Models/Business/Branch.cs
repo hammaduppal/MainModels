@@ -33,7 +33,7 @@ public partial class Branch
 
     public virtual ICollection<AccountingPreference> AccountingPreferences { get; set; } = new List<AccountingPreference>();
 
-    public virtual BranchLicense BranchLicense { get; set; }
+    public virtual ICollection<BranchLicense> BranchLicenses { get; set; } = new List<BranchLicense>();
 
     public virtual ICollection<BranchStock> BranchStocks { get; set; } = new List<BranchStock>();
 
